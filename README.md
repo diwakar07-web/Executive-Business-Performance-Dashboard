@@ -3,6 +3,19 @@
 ## Overview
 This project is an Executive Business Performance Dashboard. It includes ETL processes, data storage, and visualization dashboards for tracking key business metrics, sales, and overall performance.
 
+## Dashboard Preview
+Below are snapshots of the Power BI dashboard created for this project.
+
+![Page 1](dashboards/Page%201.png)
+![Page 2](dashboards/Page%202.png)
+![Page 3](dashboards/Page%203.png)
+![Page 4](dashboards/Page%204.png)
+![Page 5](dashboards/Page%205.png)
+
+### Additional Resources
+- [Download Full Dashboard PDF](dashboards/Executive_Performance_Dashboard.pdf)
+- [Download Power BI File (.pbix)](dashboards/Executive_Performance_Dashboard.pbix)
+
 ## Project Structure
 - `dashboards/`: Dashboard application code (e.g., Streamlit, Dash).
 - `data/`: Raw and processed data (ignored in version control).
