@@ -1,0 +1,354 @@
+Software Requirements Specification (SRS)
+Executive Business Performance Dashboard
+Version: 1.0
+
+1. Introduction
+1.1 Purpose
+This document defines the software and technical requirements for the Executive Business Performance Dashboard system.
+The system will:
+Ingest ecommerce operational datasets
+Process and transform data using ETL pipelines
+Store analytical data in PostgreSQL
+Implement dimensional warehouse modeling
+Provide executive-level analytics through Power BI dashboards
+This document serves as the technical blueprint for development, testing, deployment, and future enhancement.
+
+2. Scope
+The system is an end-to-end analytics and business intelligence platform designed for ecommerce performance monitoring.
+The system will support:
+Revenue analytics
+Customer behavior analytics
+Churn analysis
+Marketing performance analysis
+Product performance analytics
+Geographic reporting
+KPI monitoring
+The system will process historical and incremental data loads and provide interactive visual analytics.
+
+3. Definitions
+
+4. System Overview
+4.1 High-Level Workflow
+Raw Dataset Files ↓ Python ETL Processing ↓ PostgreSQL Staging Layer ↓ Warehouse Star Schema ↓ Power BI Semantic Layer ↓ Executive Dashboard
+
+5. Functional Requirements
+
+5.1 Data Ingestion Requirements
+FR-001
+The system shall ingest CSV datasets into PostgreSQL staging tables.
+FR-002
+The system shall support ingestion of:
+customers
+orders
+order_items
+products
+sellers
+payments
+reviews
+geolocation
+FR-003
+The system shall support synthetic marketing dataset ingestion.
+FR-004
+The system shall validate file structure before ingestion.
+FR-005
+The system shall log ingestion errors.
+
+5.2 Data Transformation Requirements
+FR-006
+The system shall standardize date formats.
+FR-007
+The system shall remove duplicate records.
+FR-008
+The system shall handle missing values using predefined business rules.
+FR-009
+The system shall enforce primary key uniqueness.
+FR-010
+The system shall generate surrogate keys for dimensional tables.
+FR-011
+The system shall derive customer churn status.
+FR-012
+The system shall calculate customer segmentation attributes.
+FR-013
+The system shall derive price bands for products.
+FR-014
+The system shall map customer acquisition channels.
+
+5.3 Data Warehouse Requirements
+FR-015
+The system shall implement a dimensional star schema.
+FR-016
+The warehouse shall contain:
+fact_sales
+fact_marketing
+dim_customer
+dim_product
+dim_date
+dim_geography
+dim_channel
+dim_seller
+FR-017
+The grain of fact_sales shall be: One row per order item.
+FR-018
+The warehouse shall support historical reporting.
+FR-019
+The warehouse shall support incremental data loads.
+
+5.4 KPI Calculation Requirements
+FR-020
+The system shall calculate total revenue.
+FR-021
+The system shall calculate Average Order Value.
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“AOV = \frac{Revenue}{Orders}”}}
+FR-022
+The system shall calculate Customer Acquisition Cost.
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“CAC = \frac{Marketing\ Spend}{New\ Customers}”}}
+FR-023
+The system shall calculate Customer Lifetime Value.
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“LTV = Average\ Revenue\ Per\ Customer \times Customer\ Lifespan”}}
+FR-024
+The system shall calculate churn rate.
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“Churn\ Rate = \frac{Customers\ Lost}{Total\ Customers}”}}
+FR-025
+The system shall calculate marketing ROI.
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“ROI = \frac{Revenue - Cost}{Cost} \times 100”}}
+FR-026
+The system shall support Year-to-Date calculations.
+FR-027
+The system shall support Month-over-Month analysis.
+FR-028
+The system shall support Quarter-over-Quarter analysis.
+
+5.5 Dashboard Requirements
+FR-029
+The system shall provide an Executive Summary dashboard page.
+FR-030
+The system shall provide Customer Analytics reporting.
+FR-031
+The system shall provide Product Analytics reporting.
+FR-032
+The system shall provide Marketing Analytics reporting.
+FR-033
+The system shall provide Geographic Analytics reporting.
+FR-034
+The dashboard shall support slicers and filters.
+FR-035
+The dashboard shall support drill-down navigation.
+FR-036
+The dashboard shall support cross-filtering interactions.
+FR-037
+The dashboard shall support dynamic KPI recalculation based on filters.
+
+5.6 Churn Logic Requirements
+FR-038
+A customer shall be classified as churned if no purchase exists within the previous 90 days.
+FR-039
+The system shall classify customers into:
+Active
+At Risk
+Churned
+
+5.7 Incremental Refresh Requirements
+FR-040
+The system shall load only new or updated records during incremental refresh.
+FR-041
+The system shall maintain refresh logs.
+FR-042
+The system shall track last successful load timestamp.
+
+5.8 Logging Requirements
+FR-043
+The system shall maintain ETL execution logs.
+FR-044
+The system shall capture transformation failures.
+FR-045
+The system shall capture row-level load counts.
+
+6. Non-Functional Requirements
+
+6.1 Performance Requirements
+NFR-001
+Dashboard visuals shall load within acceptable interactive response times.
+NFR-002
+Warehouse queries shall support aggregation over large transactional datasets.
+NFR-003
+Incremental refresh shall reduce unnecessary full reload operations.
+
+6.2 Scalability Requirements
+NFR-004
+The warehouse design shall support future data growth.
+NFR-005
+Fact tables shall support partitioning strategies.
+NFR-006
+The ETL pipeline shall support modular expansion.
+
+6.3 Reliability Requirements
+NFR-007
+The ETL process shall continue execution despite isolated row-level failures.
+NFR-008
+The system shall maintain transactional consistency during warehouse loads.
+
+6.4 Maintainability Requirements
+NFR-009
+SQL scripts shall be modularized by warehouse layer.
+NFR-010
+ETL code shall be separated into extract, transform, and load modules.
+NFR-011
+Business rules shall be centrally documented.
+
+6.5 Security Requirements
+NFR-012
+Future versions shall support Row-Level Security (RLS).
+NFR-013
+Database access credentials shall be externally configurable.
+
+7. Database Requirements
+
+7.1 Database Technology
+The system shall use PostgreSQL as the primary analytical database.
+
+7.2 Database Schemas
+raw
+Stores imported raw datasets.
+staging
+Stores cleaned intermediate data.
+warehouse
+Stores dimensional warehouse tables.
+analytics
+Stores aggregated and optimized analytical objects.
+
+7.3 Indexing Requirements
+Indexes shall be created on:
+date keys
+customer keys
+product keys
+order identifiers
+
+7.4 Partitioning Requirements
+Large fact tables shall support date-based partitioning.
+
+8. Data Model Requirements
+
+8.1 Fact Tables
+fact_sales
+Measures
+revenue
+freight_value
+quantity
+payment_value
+Grain
+One row per order item.
+
+fact_marketing
+Measures
+spend_amount
+impressions
+clicks
+conversions
+
+8.2 Dimension Tables
+dim_customer
+Stores customer attributes and segmentation data.
+dim_product
+Stores product metadata.
+dim_date
+Stores centralized time intelligence attributes.
+dim_channel
+Stores acquisition channel data.
+dim_geography
+Stores geographic attributes.
+dim_seller
+Stores seller attributes.
+
+9. ETL Requirements
+
+9.1 Extraction Layer
+The extraction layer shall:
+Read CSV datasets
+Validate schema structure
+Load data into staging tables
+
+9.2 Transformation Layer
+The transformation layer shall:
+Clean data
+Standardize formats
+Derive business metrics
+Generate surrogate keys
+Calculate churn flags
+
+9.3 Load Layer
+The load layer shall:
+Populate warehouse tables
+Maintain referential integrity
+Support incremental updates
+
+10. Power BI Requirements
+
+10.1 Semantic Model
+The Power BI model shall:
+Use star schema relationships
+Support centralized date dimensions
+Minimize many-to-many relationships
+
+10.2 DAX Requirements
+The system shall support:
+Time intelligence measures
+Cohort calculations
+Dynamic KPI calculations
+Context-aware filtering
+
+10.3 Dashboard Pages
+The dashboard shall contain:
+Executive Summary
+Customer Analytics
+Product Analytics
+Marketing Analytics
+Geographic Analytics
+
+11. Error Handling Requirements
+ER-001
+The system shall capture malformed records during ETL execution.
+ER-002
+The system shall isolate failed rows without terminating the entire pipeline.
+ER-003
+The system shall generate ETL execution summaries.
+
+12. Assumptions
+Source CSV files are accessible locally.
+PostgreSQL server is available.
+Power BI Desktop is installed.
+Synthetic marketing data is acceptable for analytics simulation.
+
+13. Constraints
+The project operates on historical batch datasets.
+Marketing attribution data is partially simulated.
+Churn is inferred behaviorally rather than explicitly tracked.
+
+14. Future Enhancements
+Apache Airflow orchestration
+dbt transformation framework
+Predictive analytics
+Machine learning churn prediction
+Cloud deployment
+Real-time ingestion pipelines
+
+15. Acceptance Criteria
+The system shall be considered complete when:
+ETL pipelines execute successfully
+Warehouse tables are populated correctly
+KPI calculations are validated
+Dashboards render interactive analytics
+Incremental refresh operates correctly
+Documentation is complete
+
+16. Technology Stack
+
+17. Deliverables
+PostgreSQL warehouse
+ETL pipeline
+SQL scripts
+Python ETL modules
+Power BI dashboard
+PRD
+SRS
+Documentation
+Architecture diagrams

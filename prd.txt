@@ -1,0 +1,450 @@
+Product Requirements Document (PRD)
+Executive Business Performance Dashboard
+
+1. Project Overview
+Project Name
+Executive Business Performance Dashboard
+Project Type
+End-to-End Business Intelligence and Analytics Engineering Platform
+Project Goal
+To design and implement a scalable analytics platform that consolidates ecommerce transactional, customer, product, and marketing data into a centralized PostgreSQL warehouse and delivers executive-level business insights through interactive Power BI dashboards.
+The platform will support:
+Revenue analytics
+Customer retention analysis
+Churn analytics
+Marketing ROI analysis
+Customer Lifetime Value (LTV)
+Customer Acquisition Cost (CAC)
+Geographic performance analysis
+Product category insights
+
+2. Business Problem
+Organizations often store operational data across disconnected systems, making it difficult for executives to:
+Monitor revenue trends
+Understand customer retention
+Evaluate marketing effectiveness
+Identify churn patterns
+Analyze regional and product performance
+The absence of centralized reporting causes:
+Delayed decision-making
+Inconsistent KPIs
+Poor visibility into business performance
+Manual reporting overhead
+This project aims to solve these issues by building a centralized analytics and reporting platform.
+
+3. Business Objectives
+Primary Objectives
+Centralize ecommerce business data
+Build a scalable warehouse architecture
+Enable executive-level reporting
+Improve reporting reliability and refresh efficiency
+Standardize KPI definitions
+Secondary Objectives
+Enable self-service analytics
+Improve dashboard performance
+Support drill-down and slice-and-dice analysis
+Simulate enterprise BI architecture
+
+4. Scope
+In Scope
+Data ingestion from CSV datasets
+Python ETL pipeline
+PostgreSQL warehouse design
+Star schema implementation
+Power BI semantic model
+DAX metric calculations
+Synthetic marketing dataset generation
+Churn modeling logic
+Interactive dashboards
+Out of Scope
+Real-time streaming analytics
+Distributed processing systems
+Cloud-native deployment
+User authentication systems
+Production-grade orchestration tools
+
+5. Dataset
+Primary Dataset
+Olist Brazilian Ecommerce Dataset
+Included Source Tables
+customers
+orders
+order_items
+order_payments
+products
+sellers
+reviews
+geolocation
+category translation
+
+6. Synthetic Data Additions
+The original dataset lacks marketing attribution and explicit churn indicators.
+To support executive analytics use cases, synthetic datasets will be generated.
+Synthetic Marketing Spend Table
+marketing_spend
+Supported Channels
+Google Ads
+Facebook Ads
+Instagram
+Email Marketing
+Organic Search
+
+Synthetic Customer Attribution Table
+customer_acquisition
+
+7. Project Architecture
+High-Level Architecture
+Raw CSV Files ↓ Python ETL Layer ↓ PostgreSQL Staging Layer ↓ Warehouse Star Schema ↓ Business Metrics Layer ↓ Power BI Semantic Model ↓ Executive Dashboard
+
+8. Data Warehouse Design
+Warehouse Modeling Approach
+Dimensional Modeling using Star Schema Architecture
+Benefits
+Optimized analytical querying
+Faster Power BI performance
+Simplified relationships
+Better aggregation performance
+Improved scalability
+
+9. Fact Table Grain
+Primary Fact Table Grain
+fact_sales
+One row per order item
+This grain enables:
+Product-level analytics
+Revenue aggregation
+Customer analysis
+Flexible KPI calculations
+Accurate joins
+
+10. Star Schema Design
+Fact Tables
+
+fact_sales
+Description
+Core transactional sales table.
+Measures
+revenue
+freight_value
+payment_value
+quantity
+delivery_time_days
+Foreign Keys
+customer_key
+product_key
+seller_key
+geography_key
+date_key
+channel_key
+
+fact_marketing
+Description
+Marketing spend and campaign performance table.
+Measures
+spend_amount
+impressions
+clicks
+conversions
+Foreign Keys
+date_key
+channel_key
+
+11. Dimension Tables
+
+dim_customer
+Attributes
+customer_key
+customer_id
+city
+state
+first_purchase_date
+customer_segment
+churn_status
+
+dim_product
+Attributes
+product_key
+category
+product_weight
+product_length
+price_band
+
+dim_date
+Attributes
+date_key
+full_date
+day
+week
+month
+quarter
+year
+weekday_flag
+
+dim_geography
+Attributes
+geography_key
+city
+state
+zip_code
+latitude
+longitude
+
+dim_channel
+Attributes
+channel_key
+channel_name
+campaign_type
+
+dim_seller
+Attributes
+seller_key
+seller_id
+seller_city
+seller_state
+
+12. PostgreSQL Schema Design
+Database Schemas
+raw
+Stores raw imported CSV data.
+staging
+Stores cleaned and standardized intermediate data.
+warehouse
+Stores final dimensional models.
+analytics
+Stores aggregated business metrics and materialized views.
+
+13. ETL Workflow
+Step 1 — Extract
+Python scripts ingest CSV files into staging tables.
+Step 2 — Transform
+Transformations include:
+Null handling
+Duplicate removal
+Type casting
+Date standardization
+Business rule implementation
+Churn tagging
+Customer segmentation
+Step 3 — Load
+Load transformed data into dimensional warehouse tables.
+
+14. ETL Technology Stack
+Languages & Libraries
+Python
+pandas
+NumPy
+SQLAlchemy
+psycopg2
+Database
+PostgreSQL
+
+15. Data Quality Rules
+Validation Checks
+Null checks
+Duplicate record checks
+Revenue consistency validation
+Date validation
+Foreign key validation
+Logging
+ETL logs will capture:
+Load timestamps
+Row counts
+Failed transformations
+Pipeline errors
+
+16. Churn Business Rules
+Because ecommerce data lacks explicit churn events, churn will be inferred using behavioral logic.
+Churn Definition
+A customer is considered churned if: No purchase has occurred within the previous 90 days.
+Customer Status Categories
+Active
+At Risk
+Churned
+
+17. KPI Definitions
+
+Revenue
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“Revenue = \sum Sales\ Amount”}}
+
+Average Order Value (AOV)
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“AOV = \frac{Revenue}{Orders}”}}
+
+Customer Acquisition Cost (CAC)
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“CAC = \frac{Marketing\ Spend}{New\ Customers}”}}
+
+Customer Lifetime Value (LTV)
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“LTV = Average\ Revenue\ Per\ Customer \times Customer\ Lifespan”}}
+
+Churn Rate
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“Churn\ Rate = \frac{Customers\ Lost}{Total\ Customers}”}}
+
+Marketing ROI
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“ROI = \frac{Revenue - Cost}{Cost} \times 100”}}
+
+Conversion Rate
+genui{“math_block_widget_always_prefetch_v2”:{“content”:“Conversion\ Rate = \frac{Conversions}{Visitors} \times 100”}}
+
+18. DAX Measures
+Planned DAX Implementations
+Revenue YTD
+Revenue QoQ
+Revenue MoM
+Rolling averages
+Cohort retention
+Dynamic CAC
+Dynamic LTV
+Conversion rates
+Profitability measures
+
+19. Power BI Dashboard Design
+
+PAGE 1 — Executive Summary
+KPIs
+Total Revenue
+Orders
+Active Customers
+Churn Rate
+CAC
+ROI
+Visuals
+Revenue trend chart
+KPI cards
+Regional revenue map
+Top product categories
+
+PAGE 2 — Customer Analytics
+Visuals
+Cohort retention matrix
+Repeat purchase analysis
+Customer segmentation
+LTV trends
+
+PAGE 3 — Product Performance
+Visuals
+Product category revenue
+Top-selling products
+Product profitability
+Seasonal trends
+
+PAGE 4 — Marketing Analytics
+Visuals
+Channel performance
+CAC by channel
+ROI analysis
+Conversion funnel
+
+PAGE 5 — Geographic Insights
+Visuals
+State-level revenue
+Customer density maps
+Regional growth trends
+
+20. Dashboard Features
+Interactivity
+Drill-down navigation
+Dynamic slicers
+Cross-filtering
+Tooltip drillthrough
+Time filtering
+
+21. Incremental Refresh Strategy
+Goal
+Improve refresh efficiency and scalability.
+Strategy
+Load only:
+New records
+Recently modified records
+Benefits
+Reduced refresh time
+Improved scalability
+Lower database load
+
+22. Performance Optimization
+PostgreSQL Optimizations
+Indexing
+Materialized views
+Partitioning
+Query optimization
+Power BI Optimizations
+Star schema relationships
+Reduced cardinality
+Optimized DAX measures
+Aggregation tables
+
+23. Folder Structure
+project/
+├── data/ │ ├── raw/ │ ├── processed/ │ ├── etl/ │ ├── extract/ │ ├── transform/ │ ├── load/ │ ├── sql/ │ ├── staging/ │ ├── warehouse/ │ ├── analytics/ │ ├── dashboards/ │ ├── docs/ │ ├── logs/ │ ├── tests/ │ ├── notebooks/
+
+24. Security & Governance
+Planned Controls
+Row-level security (future enhancement)
+Controlled metric definitions
+Centralized business logic
+
+25. Risks & Challenges
+Potential Risks
+Incomplete marketing attribution assumptions
+Synthetic churn approximation limitations
+Large joins affecting dashboard performance
+Data quality inconsistencies
+Mitigation
+Validation checks
+Data profiling
+Indexed warehouse tables
+Incremental refresh logic
+
+26. Future Enhancements
+Planned Improvements
+Apache Airflow orchestration
+dbt transformation layer
+Forecasting models
+Machine learning churn prediction
+Real-time streaming analytics
+Cloud deployment
+
+27. Success Metrics
+The project will be considered successful if:
+Dashboards refresh reliably
+KPIs match business definitions
+Dashboard response time remains performant
+Executives can analyze revenue, churn, and marketing performance interactively
+
+28. Expected Outcomes
+Technical Outcomes
+Production-style warehouse architecture
+Robust ETL pipeline
+Optimized BI semantic model
+Business Outcomes
+Faster executive reporting
+Improved business visibility
+Better marketing analysis
+Improved customer analytics
+
+29. Tools & Technologies
+
+30. Project Deliverables
+Deliverables
+PostgreSQL warehouse
+ETL pipeline
+Star schema documentation
+Power BI dashboard
+KPI documentation
+PRD
+SRS
+Technical architecture diagrams
+
+31. Implementation Roadmap
+Phase 1
+Data understanding and profiling
+Phase 2
+Warehouse schema design
+Phase 3
+ETL pipeline development
+Phase 4
+KPI engineering
+Phase 5
+Power BI dashboard development
+Phase 6
+Performance optimization
+Phase 7
+Documentation and deployment preparation
